@@ -83,6 +83,9 @@ button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid
 .card[aria-pressed=true]{border:2px solid var(--ink);padding:11px;background:var(--card2)}
 .ss{background:var(--card);padding:18px}
 .sname{font-size:15px;color:var(--mute)}
+.hint{font-size:14px;color:var(--ink);background:var(--card2);padding:8px 10px;margin:8px 0 0}
+.axis{display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}
+.card .p.txt{font-size:14px;color:var(--blue);line-height:1.35;font-weight:600}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:end;margin:6px 0 2px}
 .pair .pc{font-size:clamp(38px,10vw,52px);font-weight:700;color:var(--blue);font-variant-numeric:tabular-nums;line-height:1}
 .pair label{margin:0;text-align:right}
@@ -171,14 +174,15 @@ td{padding:9px 0;border-top:1px solid var(--line)}td:last-child{text-align:right
 
 <div class="reveal">
 <h2>壓力測試</h2>
-<div class="cards" id="cards" role="group" aria-label="壓力測試情境"></div>
-<div class="ss">
+<div class="ss" id="ss">
 <div class="sname" id="sname">自訂跌幅</div>
+<p class="hint" id="shint"></p>
 <div class="pair">
 <div class="pc" id="sv">−20%</div>
 <label><span>大盤跌到（可直接輸入）</span><input class="tgt" id="tgt" inputmode="decimal" autocomplete="off" aria-label="大盤跌到幾點"></label>
 </div>
 <input type="range" id="sd" min="0" max="85" step="1" value="20" aria-label="壓力測試跌幅">
+<div class="axis" style="padding-top:0;margin-top:-6px"><span>0%</span><span>← 拖動調整跌幅 →</span><span>85%</span></div>
 <p class="fast" id="fast" hidden></p>
 <div class="light" id="light"><span class="b" id="lb"></span><span id="lt"></span></div>
 <div class="kpi">
@@ -187,8 +191,10 @@ td{padding:9px 0;border-top:1px solid var(--line)}td:last-child{text-align:right
 <div><span>全部出場剩下</span><b id="k3"></b><small id="k3s"></small></div>
 </div>
 <p class="kn">全部出場＝股票全賣、還清質押借款和信貸，加上剩下的預備金</p>
-<details><summary>看詳細數字</summary><table id="st"></table><p style="font-size:13px;color:var(--mute);margin:8px 0 0" id="snote"></p></details>
+<details><summary>看詳細數字</summary><table id="st"></table></details>
 </div>
+<div class="sname" style="margin:20px 0 8px">或直接套用歷史股災</div>
+<div class="cards" id="cards" role="group" aria-label="壓力測試情境"></div>
 </div>
 </section>
 
@@ -215,7 +221,7 @@ const F=['tv','ln','mr','cr','ef','wn','ix'];
 const MONEY=['tv','ln','cr','ef','ix'];
 const KEY='pledge-calc-v1';
 const SC=[
- {id:'custom',y:'自己設定',t:'自訂',d:null},
+ {id:'custom',y:'自己設定',t:'自訂跌幅',d:null},
  {id:'2025',y:'2025',t:'關稅戰',d:.183,span:'3 個交易日',fast:'跌得極快：跌停鎖死，想賣也賣不掉',note:'4/2 收盤 21,298 點 → 4/9 收盤 17,392 點。'},
  {id:'2020',y:'2020',t:'新冠疫情',d:.30,span:'約 2 個月',fast:'跌得很快：補繳的錢要馬上拿得出來',note:'12,186 點 → 8,523 點。'},
  {id:'2022',y:'2022',t:'升息空頭',d:.32,span:'約 10 個月',note:'18,619 點 → 12,629 點，慢慢跌，信貸和利息持續消耗。'},
@@ -359,11 +365,11 @@ function stress(fromTgt){
   ['剩下的預備金',fmtW(K-st.used)],
   ['剩下的質押借款',fmtW(st.Lc)]];
  $('st').innerHTML=rows.map(x=>`<tr><td>${x[0]}</td><td>${x[1]}</td></tr>`).join('');
- $('snote').textContent=sc.note||'';
+ $('shint').textContent=sc.id==='custom'?'拖動下方滑桿調整跌幅，或在右邊直接輸入大盤點位':sc.note;
  timeline(d);
 }
 function cards(){
- $('cards').innerHTML=SC.map(c=>`<button type="button" class="card" data-id="${c.id}" aria-pressed="${c.id===sel}"><div class="y">${c.y}</div><div class="t">${c.t}</div><div class="p">${c.d?'−'+Math.round(c.d*100)+'%':'↔'}</div></button>`).join('');
+ $('cards').innerHTML=SC.map(c=>`<button type="button" class="card" data-id="${c.id}" aria-pressed="${c.id===sel}"><div class="y">${c.y}</div><div class="t">${c.t}</div>${c.d?'<div class="p">−'+Math.round(c.d*100)+'%</div>':'<div class="p txt">自行輸入或拖動滑桿</div>'}</button>`).join('');
 }
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function run(){
@@ -392,7 +398,7 @@ $('sd').addEventListener('input',()=>{exactD=null;sel='custom';cards();stress()}
 $('tgt').addEventListener('input',()=>{fmtIn($('tgt'));const ix=I(),v=num('tgt');if(!(ix>0&&v>0))return;
  const d=Math.min(Math.max(1-v/ix,0),.85);exactD=d;$('sd').value=Math.round(d*100);sel='custom';cards();stress(true)});
 $('tgt').addEventListener('blur',()=>{if(exactD==null)stress()});
-$('cards').addEventListener('click',e=>{const b=e.target.closest('.card');if(!b)return;exactD=null;sel=b.dataset.id;const c=SC.find(x=>x.id===sel);if(c.d)$('sd').value=Math.round(c.d*100);cards();stress()});
+$('cards').addEventListener('click',e=>{const b=e.target.closest('.card');if(!b)return;exactD=null;sel=b.dataset.id;const c=SC.find(x=>x.id===sel);if(c.d)$('sd').value=Math.round(c.d*100);cards();stress();$('ss').scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'})});
 $('clr').addEventListener('click',()=>{F.forEach(k=>$(k).value='');$('wn').value='150';try{localStorage.removeItem(KEY)}catch(e){}$('out').hidden=true;done=false;$('tv').focus()});
 load();cards();loadIndex();
 }
