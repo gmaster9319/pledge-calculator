@@ -3,123 +3,144 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0b0f12">
 <title>質押斷頭計算器</title>
-<meta name="description" content="填入券商 App 上的數字，算出股市再跌多少會碰到預警線、追繳線和本金歸零，並用歷史股災做壓力測試。">
+<meta name="description" content="照抄券商 App 上的數字，算出股市再跌多少會被追繳，並用歷史股災做壓力測試。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Serif+TC:wght@700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Serif+TC:wght@700&display=swap" rel="stylesheet">
 <style>
-/* VOICE: 冷靜的財經版風險提示，不嚇人也不安撫
-   IDEA: 跌幅尺：每條風險線是一條軌道，刻度在哪就是再跌多少會撞上
-   PICTURE: 大字結果 + 風險軌道；歷史股災卡片把壓力測試的虛線拉到當年跌幅
-   COLOUR and TYPE: 白底墨色、紅色警示、石板藍輔助；Noto Serif TC 標題 + Inter 數字
+/* VOICE: 冷靜的夜間戰情板，數字大、字少
+   IDEA: 跌幅尺：每條風險線一行，刻度在哪就是再跌多少會撞上
+   PICTURE: 大字結果 + 一行一條的風險軌道；股災卡片＋燈號
+   COLOUR and TYPE: 固定深色，炭黑底、米白字，紅色只留給危險；Noto Serif TC 標題 + Inter 數字
    LAYOUT: 單欄窄版，標題→指數→輸入→計算→結果→情境 */
-:root{color-scheme:light dark;
---bg:light-dark(#ffffff,#10191e);--ink:light-dark(#121212,#eef2f4);--mute:light-dark(#5b6468,#9fb0b8);
---line:light-dark(#d9e0e3,#26343b);--panel:light-dark(#e3ecf0,#17242b);--red:light-dark(#e3120b,#ff6b5e);
---slate:light-dark(#2e6f8e,#7fc0dd);--amber:light-dark(#a86400,#f2b544);--green:light-dark(#2f7d4f,#6fd19a);--field:light-dark(#fff,#0c1418)}
+:root{color-scheme:dark;--bg:#0b0f12;--card:#141a1f;--card2:#1b2329;--ink:#f1ede4;--mute:#8e9aa2;--line:#26313a;
+--red:#ff5a4e;--amber:#ffc24a;--orange:#ff9a3c;--green:#4fd18b;--blue:#6cc4ff;--field:#0f1418}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
-.wrap{max-width:720px;margin:0 auto;padding:clamp(20px,4vw,44px) max(5vw,16px) 48px}
-.tab{display:inline-block;background:var(--red);color:#fff;font-size:13px;font-weight:600;padding:4px 10px;margin-bottom:12px}
-h1{font-family:"Noto Serif TC",serif;font-weight:700;font-size:clamp(30px,7vw,44px);line-height:1.12;margin:0 0 8px;text-wrap:balance}
-h2{font-family:"Noto Serif TC",serif;font-size:22px;margin:32px 0 4px;font-weight:700}
-.lede,.h2s{color:var(--mute);margin:0 0 16px}
-.idx{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;border-top:3px solid var(--ink);border-bottom:1px solid var(--line);padding:12px 0;margin:20px 0 24px}
-.idx .v{font-size:30px;font-weight:600;font-variant-numeric:tabular-nums}
-.idx .c{font-weight:500;font-variant-numeric:tabular-nums}
-.idx .m{font-size:13px;color:var(--mute);width:100%}
-.inp{border:1px solid var(--line);padding:18px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+.wrap{max-width:640px;margin:0 auto;padding:clamp(20px,4vw,40px) max(5vw,16px) 40px}
+h1{font-family:"Noto Serif TC",serif;font-weight:700;font-size:clamp(28px,7vw,40px);line-height:1.15;margin:0 0 6px;text-wrap:balance}
+h2{font-family:"Noto Serif TC",serif;font-size:21px;margin:32px 0 10px;font-weight:700}
+.lede{color:var(--mute);margin:0}
+.idx{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;background:var(--card);padding:14px 16px;margin:20px 0}
+.idx .l{color:var(--mute);font-size:14px}
+.idx .v{font-size:28px;font-weight:700;font-variant-numeric:tabular-nums}
+.idx .c{font-size:13px;font-variant-numeric:tabular-nums;opacity:.85}
+.idx .m{font-size:13px;color:var(--mute);margin-left:auto}
+.inp{background:var(--card);padding:18px}
 label{display:block;margin-bottom:14px}
-.n{display:flex;justify-content:space-between;gap:8px;font-weight:500;font-size:15px}
-.h{font-size:13px;color:var(--mute);display:block;margin-top:2px}
+.n{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-weight:500;font-size:15px}
+.n small{font-weight:400;font-size:13px;color:var(--mute)}
+.n small.key{color:var(--amber)}
 .f{display:flex;align-items:center;border:1px solid var(--line);background:var(--field);margin-top:6px}
-.f:focus-within{outline:2px solid var(--slate);outline-offset:1px}
-.f input{flex:1;font:inherit;font-size:16px;border:0;background:transparent;color:var(--ink);padding:10px 12px;height:46px;text-align:right;font-variant-numeric:tabular-nums}
+.f:focus-within{border-color:var(--blue)}
+.f input{flex:1;font:inherit;font-size:17px;border:0;background:transparent;color:var(--ink);padding:10px 12px;height:48px;text-align:right;font-variant-numeric:tabular-nums}
 .f input:focus{outline:none}
-.f i{font-style:normal;color:var(--mute);padding-right:12px;font-size:14px;white-space:nowrap}
+.f i{font-style:normal;color:var(--mute);padding-right:12px;font-size:14px}
 .err{color:var(--red);font-size:13px;margin-top:4px;display:block}
-.warn{background:light-dark(#fff4e0,#2b2210);color:var(--amber);font-size:14px;padding:10px 12px;margin:0 0 14px}
-.danger{background:light-dark(#fde8e7,#3a1614);color:var(--red);font-size:14px;padding:10px 12px;margin-top:12px}
-.go{width:100%;min-height:54px;margin-top:6px;border:0;background:var(--red);color:#fff;font:inherit;font-size:18px;font-weight:600;cursor:pointer}
-.go:focus-visible,button:focus-visible{outline:3px solid var(--slate);outline-offset:2px}
-.sec{border:0;background:transparent;color:var(--mute);font:inherit;font-size:14px;min-height:44px;padding:0 4px;cursor:pointer;text-decoration:underline}
-.stage{border:1px solid var(--line);padding:28px 18px;margin-top:20px;text-align:center}
-.stage .lbl{font-size:14px;color:var(--mute)}
-.stage .cnt{font-size:clamp(44px,12vw,68px);font-weight:600;color:var(--red);font-variant-numeric:tabular-nums;line-height:1.1;margin:8px 0 18px}
-.ruler{position:relative;height:44px;border-bottom:2px solid var(--ink);background:repeating-linear-gradient(90deg,var(--line) 0 1px,transparent 1px 10%)}
-.needle{position:absolute;left:0;bottom:-2px;width:3px;height:56px;background:var(--red);transform:translateX(-1px)}
-.hero{background:var(--panel);padding:20px;border-top:3px solid var(--red);margin-top:20px}
-.hero .k{font-size:14px;color:var(--mute)}
-.big{font-weight:600;font-size:clamp(44px,12vw,72px);line-height:1;margin:6px 0;color:var(--red);font-variant-numeric:tabular-nums}
-.duo{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.warn{background:#2a2110;color:var(--amber);font-size:14px;padding:10px 12px;margin:0 0 14px}
+.go{width:100%;min-height:56px;margin-top:4px;border:0;background:var(--red);color:#fff;font:inherit;font-size:18px;font-weight:700;cursor:pointer}
+button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.sec{display:block;margin:6px auto 0;border:0;background:transparent;color:var(--mute);font:inherit;font-size:14px;min-height:44px;cursor:pointer;text-decoration:underline}
+.stage{background:var(--card);padding:32px 20px 28px;margin-top:20px;min-height:300px}
+.steps{list-style:none;margin:0 0 20px;padding:0;font-size:16px}
+.steps li{padding:6px 0;color:var(--mute);opacity:.25;transition:opacity .35s,color .35s}
+.steps li.on{opacity:1;color:var(--ink)}
+.steps li.ok{opacity:.6}
+.steps li.ok::after{content:"  ✓";color:var(--green)}
+.cnt{font-size:clamp(48px,13vw,72px);font-weight:700;color:var(--red);font-variant-numeric:tabular-nums;line-height:1;text-align:center;margin-bottom:18px}
+.ruler{position:relative;height:40px;border-bottom:2px solid var(--ink);background:repeating-linear-gradient(90deg,var(--line) 0 1px,transparent 1px 10%)}
+.needle{position:absolute;left:0;bottom:-2px;width:3px;height:52px;background:var(--red);box-shadow:0 0 12px var(--red)}
+.hero{background:var(--card);padding:22px 20px;border-top:3px solid var(--red);margin-top:20px}
+.hero .k{font-size:15px;color:var(--mute)}
+.big{font-weight:700;font-size:clamp(48px,13vw,76px);line-height:1;margin:8px 0 6px;color:var(--red);font-variant-numeric:tabular-nums}
+.hero .s{font-size:17px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
 .duo div{border-top:1px solid var(--line);padding-top:8px}
-.duo b{display:block;font-size:24px;font-weight:600;font-variant-numeric:tabular-nums}
+.duo b{display:block;font-size:24px;font-weight:700;font-variant-numeric:tabular-nums}
 .duo span{font-size:13px;color:var(--mute)}
-.lane{padding:12px 0;border-top:1px solid var(--line)}
-.lt{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:15px}
-.lt b{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
-.pts{font-size:13px;color:var(--mute)}
-.track{position:relative;height:10px;background:var(--panel);margin-top:6px}
-.fill{position:absolute;left:0;top:0;bottom:0;width:0;opacity:.2}
-.dot{position:absolute;top:-4px;width:4px;height:18px;transform:translateX(-2px);left:0}
-.scen{position:absolute;top:-6px;bottom:-6px;width:0;border-left:2px dashed var(--slate)}
-.axis{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);padding-top:6px;font-variant-numeric:tabular-nums}
-.cards{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 12px;margin:0 -2px}
-.card{flex:none;scroll-snap-align:start;width:142px;min-height:96px;text-align:left;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:12px;font:inherit;cursor:pointer}
+.danger{background:#3a1614;color:var(--red);font-size:14px;padding:10px 12px;margin-top:12px}
+.lane{padding:11px 0;border-top:1px solid var(--line)}
+.lt{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:10px;font-size:15px}
+.lt .d{width:10px;height:10px;border-radius:50%}
+.lt b{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right;min-width:4.2em}
+.lt .p{font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right;min-width:6.4em}
+.track{position:relative;height:8px;background:var(--card2);margin-top:8px}
+.fill{position:absolute;left:0;top:0;bottom:0;width:0;opacity:.28}
+.dot{position:absolute;top:-4px;width:4px;height:16px;transform:translateX(-2px);left:0}
+.scen{position:absolute;top:-6px;bottom:-6px;width:0;border-left:2px dashed var(--blue)}
+.axis{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);padding-top:6px}
+.cards{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 12px;margin:0 -2px;scrollbar-width:thin}
+.card{flex:none;scroll-snap-align:start;width:120px;text-align:left;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:12px;font:inherit;cursor:pointer;min-height:44px}
 .card .y{font-size:13px;color:var(--mute)}
-.card .t{font-weight:600;font-size:15px;line-height:1.3}
-.card .p{font-size:20px;font-weight:600;color:var(--red);font-variant-numeric:tabular-nums}
-.card[aria-pressed=true]{border:2px solid var(--ink);padding:11px;background:var(--panel)}
-.ss{border:1px solid var(--line);padding:18px}
-.sh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
-.sv{font-size:28px;font-weight:600;color:var(--slate);font-variant-numeric:tabular-nums}
-.note{font-size:14px;color:var(--mute);margin:6px 0 0}
-.verdict{font-size:17px;font-weight:600;margin:14px 0 4px}
-input[type=range]{width:100%;height:44px;accent-color:var(--slate)}
+.card .t{font-weight:600;font-size:15px}
+.card .p{font-size:22px;font-weight:700;color:var(--red);font-variant-numeric:tabular-nums}
+.card[aria-pressed=true]{border:2px solid var(--ink);padding:11px;background:var(--card2)}
+.ss{background:var(--card);padding:18px}
+.sname{font-size:15px;color:var(--mute)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:end;margin:6px 0 2px}
+.pair .pc{font-size:clamp(38px,10vw,52px);font-weight:700;color:var(--blue);font-variant-numeric:tabular-nums;line-height:1}
+.pair label{margin:0;text-align:right}
+.pair label span{display:block;font-size:13px;color:var(--mute)}
+.tgt{width:100%;font:inherit;font-size:clamp(26px,7vw,36px);font-weight:700;color:var(--ink);background:var(--field);border:1px solid var(--line);text-align:right;padding:4px 10px;height:56px;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:44px;accent-color:var(--blue);margin:6px 0}
+.fast{font-size:14px;color:var(--orange);margin:0 0 4px}
+.light{display:flex;align-items:center;gap:12px;margin:12px 0;padding:14px 16px;font-size:22px;font-weight:700}
+.light .b{width:18px;height:18px;border-radius:50%;flex:none}
+.kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.kpi div{background:var(--card2);padding:12px 10px}
+.kpi span{display:block;font-size:13px;color:var(--mute)}
+.kpi b{display:block;font-size:clamp(17px,4.8vw,22px);font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+details{margin-top:14px}
+summary{cursor:pointer;color:var(--mute);font-size:14px;min-height:44px;display:flex;align-items:center}
 table{width:100%;border-collapse:collapse;font-size:15px}
-td{padding:9px 0;border-top:1px solid var(--line);vertical-align:top}td:last-child{text-align:right;font-variant-numeric:tabular-nums;padding-left:12px}
-.foot{font-size:13px;color:var(--mute);border-top:1px solid var(--line);margin-top:32px;padding:14px 0 0 18px}
-.foot li{margin-bottom:4px}
-.reveal{opacity:0;transform:translateY(14px)}
-.reveal.on{opacity:1;transform:none;transition:opacity .45s ease,transform .45s ease}
-.anim .fill,.anim .dot{transition:width .7s cubic-bezier(.2,.7,.2,1),left .7s cubic-bezier(.2,.7,.2,1)}
-@media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none}.reveal.on,.anim .fill,.anim .dot{transition:none}}
+td{padding:9px 0;border-top:1px solid var(--line)}td:last-child{text-align:right;font-variant-numeric:tabular-nums;padding-left:12px;white-space:nowrap}
+.foot{margin-top:32px;border-top:1px solid var(--line);padding-top:8px;font-size:13px;color:var(--mute)}
+.foot ul{padding-left:18px;margin:0 0 8px}.foot li{margin-bottom:4px}
+.reveal{opacity:0;transform:translateY(16px)}
+.reveal.on{opacity:1;transform:none;transition:opacity .5s ease,transform .5s ease}
+.anim .fill,.anim .dot{transition:width .8s cubic-bezier(.2,.7,.2,1),left .8s cubic-bezier(.2,.7,.2,1)}
+@media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none}.reveal.on,.anim .fill,.anim .dot,.steps li{transition:none}}
 [hidden]{display:none!important}
+@media(max-width:380px){.lt{grid-template-columns:auto minmax(0,1fr) auto}.lt .p{grid-column:2/4;text-align:left}}
 </style>
 </head>
 <body>
 <main class="wrap">
-<span class="tab">風險控管</span>
-<h1>股市再跌多少，你就要開始準備？</h1>
-<p class="lede">照抄券商 App 上的數字，算出預警線、追繳線和本金歸零線在哪裡，再用歷史股災做壓力測試。你填的數字只存在這支手機，不會上傳。</p>
+<h1>股市再跌多少，你就危險了？</h1>
+<p class="lede">照抄券商 App 的數字，算出你離追繳還有多遠。資料只存在你的手機。</p>
 
-<div class="idx" id="idx">
-<span>加權指數</span><span class="v" id="iv">讀取中</span><span class="c" id="ic"></span>
-<span class="m" id="im"></span>
+<div class="idx">
+<span class="l">加權指數</span><span class="v" id="iv">讀取中</span><span class="c" id="ic"></span><span class="m" id="im"></span>
 </div>
 
 <form class="inp" id="form" novalidate>
 <div id="vmsg"></div>
-<label><span class="n">股票總市值</span><span class="h">要包含質押中的股票</span>
+<label><span class="n">股票總市值<small class="key">要含質押股</small></span>
 <span class="f"><input id="tv" inputmode="decimal" autocomplete="off"><i>元</i></span><span class="err" id="e-tv"></span></label>
-<label><span class="n">質押借款金額</span><span class="h">不限用途頁面的「借款金額」或「融通金額」</span>
+<label><span class="n">質押借款<small>App 上的借款金額</small></span>
 <span class="f"><input id="ln" inputmode="decimal" autocomplete="off"><i>元</i></span><span class="err" id="e-ln"></span></label>
-<label><span class="n">目前維持率</span><span class="h">券商 App 上顯示的維持率</span>
+<label><span class="n">目前維持率<small>App 上的維持率</small></span>
 <span class="f"><input id="mr" inputmode="decimal" autocomplete="off"><i>%</i></span><span class="err" id="e-mr"></span></label>
-<label><span class="n">信貸餘額</span><span class="h">沒有就填 0</span>
+<label><span class="n">信貸餘額<small>沒有填 0</small></span>
 <span class="f"><input id="cr" inputmode="decimal" autocomplete="off"><i>元</i></span></label>
-<label><span class="n">緊急預備金</span><span class="h">追繳時隨時拿得出來還款的現金，沒有就填 0</span>
+<label><span class="n">緊急預備金<small>隨時能動用的現金</small></span>
 <span class="f"><input id="ef" inputmode="decimal" autocomplete="off"><i>元</i></span></label>
-<label><span class="n">預警線</span><span class="h">維持率低於這個數字，就開始準備補繳</span>
+<label><span class="n">預警線<small>低於這個就要準備</small></span>
 <span class="f"><input id="wn" inputmode="decimal" autocomplete="off"><i>%</i></span></label>
-<label id="ixwrap" hidden><span class="n">大盤點位 <span style="color:var(--mute);font-weight:400">選填</span></span><span class="h">指數暫時抓不到，可以自己填</span>
+<label id="ixwrap" hidden><span class="n">大盤點位<small>指數暫時抓不到，可自己填</small></span>
 <span class="f"><input id="ix" inputmode="decimal" autocomplete="off"><i>點</i></span></label>
-<button class="go" type="submit" id="go">開始計算</button>
-<div style="text-align:center"><button type="button" class="sec" id="clr">清除重填</button></div>
+<button class="go" type="submit">開始計算</button>
+<button type="button" class="sec" id="clr">清除重填</button>
 </form>
 
-<section id="stage" class="stage" hidden aria-hidden="true">
-<div class="lbl" id="slbl">正在量測你的安全距離</div>
+<section id="stage" class="stage" hidden>
+<ul class="steps" id="steps">
+<li>讀取你的持股與借款…</li>
+<li>計算維持率與追繳線…</li>
+<li>比對歷史股災…</li>
+</ul>
 <div class="cnt" id="scnt">0.0%</div>
 <div class="ruler"><div class="needle" id="needle"></div></div>
 </section>
@@ -128,44 +149,55 @@ td{padding:9px 0;border-top:1px solid var(--line);vertical-align:top}td:last-chi
 <div class="hero reveal">
 <div class="k" id="hk"></div>
 <div class="big" id="big"></div>
-<div id="bsub"></div>
+<div class="s" id="bsub"></div>
 <div class="duo">
 <div><b id="r1"></b><span>目前維持率</span></div>
-<div><b id="r2"></b><span>未質押股全部補進去後</span></div>
+<div><b id="r2"></b><span>全部質押後</span></div>
 </div>
 <div id="alert"></div>
 </div>
 
 <div class="reveal">
 <h2>跌幅尺</h2>
-<p class="h2s">每一條線的刻度，代表持股再跌多少會碰到。虛線是下方壓力測試的跌幅。</p>
 <div id="lanes"></div>
 <div class="axis"><span>0%</span><span id="axm"></span><span id="axr"></span></div>
 </div>
 
 <div class="reveal">
 <h2>壓力測試</h2>
-<p class="h2s">點一張卡片，看看如果大盤從現在起跌得像當年一樣，你會怎樣。</p>
 <div class="cards" id="cards" role="group" aria-label="壓力測試情境"></div>
 <div class="ss">
-<div class="sh"><span id="sname">自訂跌幅</span><span class="sv" id="sv"></span></div>
+<div class="sname" id="sname">自訂跌幅</div>
+<div class="pair">
+<div class="pc" id="sv">−20%</div>
+<label><span>大盤跌到（可直接輸入）</span><input class="tgt" id="tgt" inputmode="decimal" autocomplete="off" aria-label="大盤跌到幾點"></label>
+</div>
 <input type="range" id="sd" min="0" max="85" step="1" value="20" aria-label="壓力測試跌幅">
-<p class="note" id="snote"></p>
-<div class="verdict" id="verdict"></div>
-<table id="st"></table>
+<p class="fast" id="fast" hidden></p>
+<div class="light" id="light"><span class="b" id="lb"></span><span id="lt"></span></div>
+<div class="kpi">
+<div><span>要準備</span><b id="k1"></b></div>
+<div><span>維持率變成</span><b id="k2"></b></div>
+<div><span>全賣後剩下</span><b id="k3"></b></div>
+</div>
+<details><summary>看詳細數字</summary><table id="st"></table><p style="font-size:13px;color:var(--mute);margin:8px 0 0" id="snote"></p></details>
 </div>
 </div>
 </section>
 
-<ul class="foot">
-<li>追繳線以券商不限用途借貸的 130% 計算；銀行質押或其他契約的門檻可能不同，請以你的合約為準。</li>
-<li>假設所有持股和大盤同步下跌。持有個股或槓桿型 ETF 時，實際跌幅可能更大。</li>
-<li>券商 App 的維持率通常以前一交易日收盤價計算，盤中大跌時實際狀況會比工具顯示的更嚴重。</li>
-<li>緊急預備金假設全部用來還款；本金歸零線不計入預備金。</li>
-<li>收到追繳通知後通常有 2 個營業日可以補繳；遇到連續跌停可能來不及處理。</li>
-<li>指數資料：臺灣證券交易所，每個交易日收盤後自動更新。歷史跌幅為各次事件從高點到低點的約略數字，整理自財經媒體報導。</li>
-<li>本工具只用來試算，不構成投資建議。</li>
+<div class="foot">
+<details><summary>⚠️ 注意事項（6）</summary>
+<ul>
+<li>追繳線以券商不限用途借貸的 130% 計算，銀行質押請以合約為準。</li>
+<li>假設持股和大盤同步下跌；個股或槓桿型 ETF 可能跌更多。</li>
+<li>App 的維持率多以前一交易日收盤計算，盤中急跌時實際更危險。</li>
+<li>「要準備」是補入未質押股後，還要拿多少現金還款才能守住 130%。本金歸零不計入預備金。</li>
+<li>收到追繳後通常有 2 個營業日補繳，連續跌停時可能來不及。</li>
+<li>指數來自臺灣證券交易所，每個交易日收盤後自動更新；歷史跌幅為各次事件高點到低點的約略數字。</li>
 </ul>
+</details>
+<p style="margin:4px 0 0">本工具只用來試算，不構成投資建議。</p>
+</div>
 </main>
 
 <script>
@@ -175,18 +207,19 @@ const F=['tv','ln','mr','cr','ef','wn','ix'];
 const MONEY=['tv','ln','cr','ef','ix'];
 const KEY='pledge-calc-v1';
 const SC=[
- {id:'custom',y:'自己拖拉',t:'自訂跌幅',d:null,span:'',note:'拖動滑桿，自己設定跌幅。'},
- {id:'2025',y:'2025',t:'關稅戰',d:.183,span:'3 個交易日',fast:true,note:'4/2 收盤 21,298 點 → 4/9 收盤 17,392 點。4/7 單日跌 9.7%，上千檔個股跌停鎖死，想賣也賣不掉。'},
- {id:'2020',y:'2020',t:'新冠疫情',d:.30,span:'約 2 個月',fast:true,note:'12,186 點 → 8,523 點。跌得急，補繳的錢要馬上拿得出來。'},
- {id:'2022',y:'2022',t:'升息空頭',d:.32,span:'約 10 個月',note:'18,619 點 → 12,629 點。跌得慢，但信貸和利息每個月都在消耗你。'},
- {id:'2008',y:'2008',t:'金融海嘯',d:.583,span:'約 13 個月',note:'2007/10 → 2008/11，從高點跌掉將近六成。'},
- {id:'2000',y:'2000',t:'網路泡沫',d:.672,span:'約 19 個月',note:'2000/02 → 2001/09，跌勢長達一年半。'},
+ {id:'custom',y:'自己設定',t:'自訂',d:null},
+ {id:'2025',y:'2025',t:'關稅戰',d:.183,span:'3 個交易日',fast:'跌得極快：跌停鎖死，想賣也賣不掉',note:'4/2 收盤 21,298 點 → 4/9 收盤 17,392 點。'},
+ {id:'2020',y:'2020',t:'新冠疫情',d:.30,span:'約 2 個月',fast:'跌得很快：補繳的錢要馬上拿得出來',note:'12,186 點 → 8,523 點。'},
+ {id:'2022',y:'2022',t:'升息空頭',d:.32,span:'約 10 個月',note:'18,619 點 → 12,629 點，慢慢跌，信貸和利息持續消耗。'},
+ {id:'2008',y:'2008',t:'金融海嘯',d:.583,span:'約 13 個月',note:'2007/10 → 2008/11。'},
+ {id:'2000',y:'2000',t:'網路泡沫',d:.672,span:'約 19 個月',note:'2000/02 → 2001/09。'},
  {id:'1990',y:'1990',t:'泡沫破裂',d:.804,span:'約 8 個月',note:'12,682 點 → 2,485 點，台股史上最大跌幅。'}
 ];
-let IDX=null,done=false,sel='custom';
+const LV={g:['安全','var(--green)','#10291c'],y:['該準備了','var(--amber)','#2a2110'],o:['會被追繳，但撐得住','var(--orange)','#2c1a0c'],r:['撐不住','var(--red)','#3a1614']};
+let IDX=null,done=false,sel='custom',busy=false,exactD=null;
 const fmtP=x=>(x*100).toFixed(1)+'%';
 const fmtW=x=>{const a=Math.abs(x);return (x<0?'−':'')+(a>=10000?(Math.round(a/1000)/10).toLocaleString('zh-TW')+' 萬':Math.round(a).toLocaleString('zh-TW')+' 元')};
-const fmtI=x=>Math.round(x).toLocaleString('zh-TW')+' 點';
+const fmtN=x=>Math.round(x).toLocaleString('zh-TW');
 const num=k=>{const v=parseFloat(String($(k).value).replace(/[^\d.\-]/g,''));return isFinite(v)?v:NaN};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
@@ -205,18 +238,14 @@ function save(){const o={};F.forEach(k=>o[k]=$(k).value);try{localStorage.setIte
 function loadIndex(){
  fetch('data/taiex.json',{cache:'no-store'}).then(r=>r.json()).then(j=>{
   if(!j||!(j.close>0))throw 0;
-  IDX=+j.close;
-  $('iv').textContent=Math.round(IDX).toLocaleString('zh-TW');
+  IDX=+j.close;$('iv').textContent=fmtN(IDX);
   const ch=+j.change||0,pc=+j.change_pct||0;
-  $('ic').textContent=(ch>=0?'▲ ':'▼ ')+Math.abs(ch).toLocaleString('zh-TW',{maximumFractionDigits:2})+'（'+Math.abs(pc).toFixed(2)+'%）';
-  $('ic').style.color=ch>=0?'var(--red)':'var(--green)';
+  $('ic').textContent=(ch>=0?'▲':'▼')+Math.abs(pc).toFixed(2)+'%';
+  $('ic').style.color=ch>=0?'#e07a72':'#6fbf8f';
   const d=new Date(j.date+'T00:00:00+08:00');
-  $('im').textContent=(d.getMonth()+1)+'/'+d.getDate()+' 收盤　盤中時段顯示前一交易日收盤，與券商維持率的計算基準一致';
+  $('im').textContent=(d.getMonth()+1)+'/'+d.getDate()+' 收盤';
   if(done)calc(false);
- }).catch(()=>{
-  $('iv').textContent='暫時抓不到';$('im').textContent='可以在下方自己填大盤點位，或稍後再重新整理';
-  $('ixwrap').hidden=false;
- });
+ }).catch(()=>{$('iv').textContent='暫時抓不到';$('ixwrap').hidden=false;});
 }
 const I=()=>IDX||num('ix');
 
@@ -228,99 +257,106 @@ function read(){
 }
 function valid(show){
  const s=read();let ok=true;
- const chk=(k,cond,msg)=>{if(!cond){ok=false;if(show)$('e-'+k).textContent=msg}else $('e-'+k).textContent=''};
- chk('tv',s.T>0,'請填股票總市值');chk('ln',s.L>0,'請填質押借款金額');chk('mr',s.MR>0,'請填目前維持率');
+ const chk=(k,c,m)=>{if(!c){ok=false;if(show)$('e-'+k).textContent=m}else $('e-'+k).textContent=''};
+ chk('tv',s.T>0,'請填股票總市值');chk('ln',s.L>0,'請填質押借款');chk('mr',s.MR>0,'請填目前維持率');
  return ok;
 }
 function lines(s){
  const {L,C,K,W,P,U,Tt}=s;
  const base=[
-  {n:'預警線 '+Math.round(W*100)+'%',d:1-W*L/P,c:'var(--amber)',tip:'開始準備補繳的錢'},
-  {n:'追繳線 130%',d:1-1.3*L/P,c:'var(--red)',tip:'券商發出追繳通知'},
-  {n:'本金歸零',d:(Tt-L-C)/Tt,c:'var(--ink)',tip:'股票全賣掉，剛好還清質押借款和信貸'}].sort((a,b)=>a.d-b.d);
+  {n:'預警',d:1-W*L/P,c:'var(--amber)'},
+  {n:'追繳',d:1-1.3*L/P,c:'var(--red)'},
+  {n:'本金歸零',d:(Tt-L-C)/Tt,c:'var(--ink)'}].sort((a,b)=>a.d-b.d);
  const extra=[];
- if(U>0)extra.push({n:'補入未質押股後的追繳線',d:1-1.3*L/Tt,c:'var(--green)',tip:'把沒質押的股票也補進去當擔保品'});
- if(K>0){const Lk=Math.max(L-K,0);extra.push({n:(U>0?'補股＋預備金還款後':'預備金還款後')+'的追繳線',d:Lk>0?1-1.3*Lk/Tt:1,c:'var(--slate)',tip:Lk>0?'所有防線都用上之後的最後底線':'預備金足以還清質押借款'});}
+ if(U>0)extra.push({n:'第二道防線',d:1-1.3*L/Tt,c:'var(--green)'});
+ if(K>0){const Lk=Math.max(L-K,0);extra.push({n:'最後防線',d:Lk>0?1-1.3*Lk/Tt:1,c:'var(--blue)'});}
  return {base,all:[...base,...extra]};
 }
 function calc(animate){
  const s=read();if(!valid(false))return;
- const {T,L,C,K,W,P,U,Tt}=s,ix=I();
+ const {T,L,C,P,U,Tt}=s,ix=I();
  const vm=$('vmsg');vm.innerHTML='';
- if(Math.max(T,L)<100000)vm.innerHTML+='<div class="warn">金額看起來很小。請直接照抄券商 App 上以「元」顯示的數字，不要換算成萬。</div>';
- if(P>T*1.01)vm.innerHTML+='<div class="warn">依維持率推算的擔保品市值（'+esc(fmtW(P))+'）比股票總市值還大。可能是總市值沒有包含質押中的股票，或維持率、借款填錯了。</div>';
- const ixs=d=>ix>0?'大盤約 '+fmtI(ix*(1-Math.max(d,0))):'';
+ if(Math.max(T,L)<100000)vm.innerHTML+='<div class="warn">金額看起來太小，請照抄 App 上以「元」顯示的數字。</div>';
+ if(P>T*1.01)vm.innerHTML+='<div class="warn">總市值好像沒有含質押股，或維持率、借款填錯了。</div>';
+ const pt=d=>ix>0?fmtN(ix*(1-Math.max(d,0)))+' 點':'';
  const {base,all}=lines(s);const f=base[0];
  $('r1').textContent=Math.round(P/L*100)+'%';
  $('r2').textContent=U>0?Math.round(Tt/L*100)+'%':'—';
- if(f.d<=0){$('hk').textContent='已經碰到';$('big').textContent=f.n.split(' ')[0];$('bsub').textContent=f.tip;}
- else{$('hk').textContent='最先碰到：'+f.n;$('big').textContent='再跌 '+fmtP(f.d);$('bsub').textContent=f.tip+(ix>0?'，'+ixs(f.d):'');}
+ if(f.d<=0){$('hk').textContent='你已經碰到';$('big').textContent=f.n;$('bsub').textContent='請盡快確認券商通知';}
+ else{$('hk').textContent='再跌這麼多，就碰到'+f.n+'線';$('big').textContent='−'+fmtP(f.d);$('bsub').textContent=ix>0?'大盤跌到約 '+pt(f.d):'';}
  const al=[];
- if(P/L<1.3)al.push('目前維持率已低於 130%，可能已收到或即將收到追繳通知。');
- if(Tt-L-C<=0)al.push('以目前的數字，持股全部賣掉也還不完質押借款加信貸。');
+ if(P/L<1.3)al.push('維持率已低於 130%，可能已收到追繳通知。');
+ if(Tt-L-C<=0)al.push('股票全部賣掉，也還不完借款加信貸。');
  $('alert').innerHTML=al.map(t=>'<div class="danger">'+esc(t)+'</div>').join('');
  const mx=Math.max(.6,Math.ceil(Math.max(...all.map(l=>l.d<1?l.d:0))*10)/10+.1);
  const pos=d=>Math.min(Math.max(d,0)/mx,1)*100;
- $('lanes').innerHTML=all.map((l,i)=>`<div class="lane"><div class="lt"><span style="color:${l.c};font-weight:500">${esc(l.n)}</span><b>${l.d<=0?'已碰到':l.d>=1?'不會被追繳':'再跌 '+fmtP(l.d)}</b></div><div class="lt"><span class="pts">${esc(l.tip)}</span><span class="pts">${l.d>0&&l.d<1?esc(ixs(l.d)):''}</span></div><div class="track"><div class="fill" data-w="${pos(l.d)}" style="background:${l.c}"></div><div class="dot" data-l="${pos(l.d)}" style="background:${l.c}"></div><div class="scen"></div></div></div>`).join('');
+ $('lanes').innerHTML=all.map(l=>`<div class="lane"><div class="lt"><span class="d" style="background:${l.c}"></span><span>${esc(l.n)}</span><b style="color:${l.c}">${l.d<=0?'已碰到':l.d>=1?'安全':'−'+Math.round(l.d*100)+'%'}</b><span class="p">${l.d>0&&l.d<1?pt(l.d):''}</span></div><div class="track"><div class="fill" data-w="${pos(l.d)}" style="background:${l.c}"></div><div class="dot" data-l="${pos(l.d)}" style="background:${l.c}"></div><div class="scen"></div></div></div>`).join('');
  $('axm').textContent=Math.round(mx*50)+'%';$('axr').textContent=Math.round(mx*100)+'%';
  const set=()=>{document.querySelectorAll('#lanes .fill').forEach(e=>e.style.width=e.dataset.w+'%');document.querySelectorAll('#lanes .dot').forEach(e=>e.style.left=e.dataset.l+'%')};
  if(animate){$('lanes').classList.add('anim');requestAnimationFrame(()=>requestAnimationFrame(set))}else{$('lanes').classList.remove('anim');set()}
  $('lanes').dataset.mx=mx;
  stress();
 }
-function stress(){
+function stress(fromTgt){
  const s=read();if(!valid(false))return;
- const {L,C,K,W,P,Tt,U}=s,ix=I(),d=num('sd')/100,sc=SC.find(x=>x.id===sel);
+ const {L,C,K,W,P,Tt}=s,ix=I(),d=exactD!=null?exactD:num('sd')/100,sc=SC.find(x=>x.id===sel);
  const mx=+$('lanes').dataset.mx||.6;
  document.querySelectorAll('#lanes .scen').forEach(e=>e.style.left=Math.min(d/mx,1)*100+'%');
- $('sname').textContent=sc.id==='custom'?'自訂跌幅':sc.y+' '+sc.t+'　'+sc.span;
+ $('sname').textContent=sc.id==='custom'?'自訂跌幅':sc.y+' '+sc.t+'　花了'+sc.span;
  $('sv').textContent='−'+Math.round(d*100)+'%';
- $('snote').textContent=(sc.id==='custom'?sc.note:sc.note)+(ix>0?'　換算成現在的大盤：約 '+fmtI(ix*(1-d))+'。':'');
+ if(!fromTgt)$('tgt').value=ix>0?fmtN(ix*(1-d)):'';
+ $('tgt').disabled=!(ix>0);if(!(ix>0))$('tgt').placeholder='—';
+ $('fast').hidden=!sc.fast;$('fast').textContent=sc.fast||'';
  const r=P*(1-d)/L,rb=Tt*(1-d)/L,eq=Tt*(1-d)-L-C;
  const needW=Math.max(0,L-P*(1-d)/W),need13=Math.max(0,L-Tt*(1-d)/1.3);
- let v,vc;
- if(r>=W){v='安全，還沒碰到預警線';vc='var(--green)'}
- else if(r>=1.3){v='低於預警線，該準備補繳的錢了';vc='var(--amber)'}
- else if(need13<=K&&eq>0){v='會收到追繳，但補股加預備金撐得住';vc='var(--amber)'}
- else{v='會被追繳，現有的防線撐不住';vc='var(--red)'}
- if(eq<=0){v+='；股票全賣也還不完借款';vc='var(--red)'}
- $('verdict').textContent=v;$('verdict').style.color=vc;
+ let lv=r>=W?'g':r>=1.3?'y':(need13<=K&&eq>0?'o':'r');
+ if(eq<=0)lv='r';
+ const [txt,col,bg]=LV[lv];
+ $('lt').textContent=txt;$('light').style.color=col;$('light').style.background=bg;$('lb').style.background=col;
+ const prep=lv==='y'?needW:need13;
+ $('k1').textContent=prep>0?fmtW(prep):'不用';
+ $('k1').style.color=prep>K?'var(--red)':'inherit';
+ $('k2').textContent=Math.round(r*100)+'%';
+ $('k3').textContent=fmtW(eq);$('k3').style.color=eq<0?'var(--red)':'inherit';
  const rows=[
-  ['跌完之後的維持率',Math.round(r*100)+'%'],
-  ['淨值（扣掉質押借款和信貸）',`<span style="color:${eq<0?'var(--red)':'inherit'}">${fmtW(eq)}</span>`],
-  ['拉回預警線，需還款',needW>0?fmtW(needW):'不需要']];
- if(U>0)rows.push(['未質押股全補進去後的維持率',Math.round(rb*100)+'%']);
- rows.push(['補股後仍要撐過 130%，需還款',need13>0?fmtW(need13):'不需要']);
- if(need13>0||needW>0)rows.push(['預備金夠不夠',need13<=K?`<span style="color:var(--green)">撐過追繳線，還剩 ${fmtW(K-need13)}</span>`:`<span style="color:var(--red)">還差 ${fmtW(need13-K)}</span>`]);
- if(sc.fast&&r<W)rows.push(['提醒','<span style="color:var(--red)">這次跌得很快，補繳的錢要事先準備好</span>']);
+  ['拉回預警線，需還款',needW>0?fmtW(needW):'不需要'],
+  ['補入未質押股後的維持率',Math.round(rb*100)+'%'],
+  ['補股後守住 130%，需還款',need13>0?fmtW(need13):'不需要'],
+  ['你的預備金',fmtW(K)+(need13>0?(need13<=K?'（夠）':'（還差 '+fmtW(need13-K)+'）'):'')]];
  $('st').innerHTML=rows.map(x=>`<tr><td>${x[0]}</td><td>${x[1]}</td></tr>`).join('');
+ $('snote').textContent=sc.note||'';
 }
 function cards(){
- $('cards').innerHTML=SC.map(c=>`<button type="button" class="card" data-id="${c.id}" aria-pressed="${c.id===sel}"><div class="y">${c.y}</div><div class="t">${c.t}</div><div class="p">${c.d?'−'+Math.round(c.d*100)+'%':'滑桿'}</div></button>`).join('');
+ $('cards').innerHTML=SC.map(c=>`<button type="button" class="card" data-id="${c.id}" aria-pressed="${c.id===sel}"><div class="y">${c.y}</div><div class="t">${c.t}</div><div class="p">${c.d?'−'+Math.round(c.d*100)+'%':'↔'}</div></button>`).join('');
 }
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function run(){
+ if(busy)return;
  if(!valid(true)){const bad=['tv','ln','mr'].find(k=>$('e-'+k).textContent);if(bad)$(bad).focus();return}
- save();
- const s=read(),target=Math.max(lines(s).base[0].d,0);
- const out=$('out'),st=$('stage');
- out.hidden=true;document.querySelectorAll('.reveal').forEach(e=>e.classList.remove('on'));
- const finish=()=>{st.hidden=true;out.hidden=false;done=true;calc(!reduce);
-  document.querySelectorAll('.reveal').forEach((e,i)=>setTimeout(()=>e.classList.add('on'),reduce?0:i*140));
-  out.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'})};
- if(reduce){finish();return}
- st.hidden=false;st.scrollIntoView({behavior:'smooth',block:'center'});
- const dur=1100,t0=performance.now(),mx=Math.max(.6,target+.1);
- $('slbl').textContent='正在量測你的安全距離';
- const step=t=>{const p=Math.min((t-t0)/dur,1),e=1-Math.pow(1-p,3),v=target*e;
+ save();busy=true;
+ const target=Math.max(lines(read()).base[0].d,0);
+ $('out').hidden=true;document.querySelectorAll('.reveal').forEach(e=>e.classList.remove('on'));
+ const st=$('stage'),li=[...$('steps').children];
+ li.forEach(e=>e.className='');st.hidden=false;
+ st.scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'});
+ const dur=3000,t0=performance.now(),mx=Math.max(.6,target+.1);
+ const step=t=>{const p=Math.min((t-t0)/dur,1),e=p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2,v=target*e;
+  const k=Math.min(Math.floor(p*3),2);li.forEach((x,i)=>x.className=i<k?'ok':i===k?'on':'');
   $('scnt').textContent=fmtP(v);$('needle').style.left=(v/mx*100)+'%';
-  if(p<1)requestAnimationFrame(step);else{$('slbl').textContent='量測完成';setTimeout(finish,320)}};
+  if(p<1)requestAnimationFrame(step);
+  else{li.forEach(x=>x.className='ok');setTimeout(finish,450)}};
+ const finish=()=>{st.hidden=true;$('out').hidden=false;done=true;busy=false;calc(!reduce);
+  document.querySelectorAll('.reveal').forEach((e,i)=>setTimeout(()=>e.classList.add('on'),reduce?0:i*160));
+  $('out').scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'})};
  requestAnimationFrame(step);
 }
 $('form').addEventListener('submit',e=>{e.preventDefault();run()});
 F.forEach(k=>$(k).addEventListener('input',()=>{if(MONEY.includes(k))fmtIn($(k));if($('e-'+k))$('e-'+k).textContent='';save();if(done)calc(false)}));
-$('sd').addEventListener('input',()=>{sel='custom';cards();stress()});
-$('cards').addEventListener('click',e=>{const b=e.target.closest('.card');if(!b)return;sel=b.dataset.id;const c=SC.find(x=>x.id===sel);if(c.d)$('sd').value=Math.round(c.d*100);cards();stress()});
+$('sd').addEventListener('input',()=>{exactD=null;sel='custom';cards();stress()});
+$('tgt').addEventListener('input',()=>{fmtIn($('tgt'));const ix=I(),v=num('tgt');if(!(ix>0&&v>0))return;
+ const d=Math.min(Math.max(1-v/ix,0),.85);exactD=d;$('sd').value=Math.round(d*100);sel='custom';cards();stress(true)});
+$('tgt').addEventListener('blur',()=>{if(exactD==null)stress()});
+$('cards').addEventListener('click',e=>{const b=e.target.closest('.card');if(!b)return;exactD=null;sel=b.dataset.id;const c=SC.find(x=>x.id===sel);if(c.d)$('sd').value=Math.round(c.d*100);cards();stress()});
 $('clr').addEventListener('click',()=>{F.forEach(k=>$(k).value='');$('wn').value='150';try{localStorage.removeItem(KEY)}catch(e){}$('out').hidden=true;done=false;$('tv').focus()});
 load();cards();loadIndex();
 }
