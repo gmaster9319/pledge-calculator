@@ -61,16 +61,20 @@ button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid
 .duo b{display:block;font-size:24px;font-weight:700;font-variant-numeric:tabular-nums}
 .duo span{font-size:13px;color:var(--mute)}
 .danger{background:#3a1614;color:var(--red);font-size:14px;padding:10px 12px;margin-top:12px}
-.lane{padding:11px 0;border-top:1px solid var(--line)}
-.lt{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:10px;font-size:15px}
-.lt .d{width:10px;height:10px;border-radius:50%}
-.lt b{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right;min-width:4.2em}
-.lt .p{font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right;min-width:6.4em}
-.track{position:relative;height:8px;background:var(--card2);margin-top:8px}
-.fill{position:absolute;left:0;top:0;bottom:0;width:0;opacity:.28}
-.dot{position:absolute;top:-4px;width:4px;height:16px;transform:translateX(-2px);left:0}
-.scen{position:absolute;top:-6px;bottom:-6px;width:0;border-left:2px dashed var(--blue)}
-.axis{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);padding-top:6px}
+.tl{border-left:2px solid var(--line);margin:6px 0 0 8px;padding-left:20px}
+.nd{position:relative;padding:10px 0}
+.nd>i{position:absolute;left:-28px;top:15px;width:14px;height:14px;border-radius:50%;border:2px solid var(--bg)}
+.r1{display:flex;justify-content:space-between;gap:10px;font-weight:600;font-size:16px}
+.r1 b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.r2{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--mute)}
+.r2 span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
+.act{margin-top:8px;background:#10291c;color:var(--green);padding:9px 11px;font-size:14px;display:flex;justify-content:space-between;gap:10px}
+.act span:last-child{white-space:nowrap;font-weight:600}
+.nd.small .r1{font-size:14px;font-weight:500;color:var(--mute)}
+.nd.me{padding:6px 0}.nd.me>i{background:var(--blue)!important;box-shadow:0 0 10px var(--blue)}
+.me .r1{color:var(--blue)}
+.tl.anim .nd{animation:pop .5s both}
+@keyframes pop{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}
 .cards{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 12px;margin:0 -2px;scrollbar-width:thin}
 .card{flex:none;scroll-snap-align:start;width:120px;text-align:left;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:12px;font:inherit;cursor:pointer;min-height:44px}
 .card .y{font-size:13px;color:var(--mute)}
@@ -152,15 +156,15 @@ td{padding:9px 0;border-top:1px solid var(--line)}td:last-child{text-align:right
 <div class="s" id="bsub"></div>
 <div class="duo">
 <div><b id="r1"></b><span>目前維持率</span></div>
-<div><b id="r2"></b><span>全部質押後</span></div>
+<div><b id="r2" style="color:var(--red)"></b><span id="r2l">斷頭線</span></div>
 </div>
 <div id="alert"></div>
 </div>
 
 <div class="reveal">
-<h2>跌幅尺</h2>
-<div id="lanes"></div>
-<div class="axis"><span>0%</span><span id="axm"></span><span id="axr"></span></div>
+<h2>如果股市一路往下跌…</h2>
+<div class="r2" style="margin-bottom:4px"><span id="tlh"></span><span></span></div>
+<div class="tl" id="tl"></div>
 </div>
 
 <div class="reveal">
@@ -176,9 +180,9 @@ td{padding:9px 0;border-top:1px solid var(--line)}td:last-child{text-align:right
 <p class="fast" id="fast" hidden></p>
 <div class="light" id="light"><span class="b" id="lb"></span><span id="lt"></span></div>
 <div class="kpi">
-<div><span>要準備</span><b id="k1"></b></div>
+<div><span>已用掉預備金</span><b id="k1"></b></div>
 <div><span>維持率變成</span><b id="k2"></b></div>
-<div><span>全賣後剩下</span><b id="k3"></b></div>
+<div><span>本金剩下</span><b id="k3"></b></div>
 </div>
 <details><summary>看詳細數字</summary><table id="st"></table><p style="font-size:13px;color:var(--mute);margin:8px 0 0" id="snote"></p></details>
 </div>
@@ -186,12 +190,13 @@ td{padding:9px 0;border-top:1px solid var(--line)}td:last-child{text-align:right
 </section>
 
 <div class="foot">
-<details><summary>⚠️ 注意事項（6）</summary>
+<details><summary>⚠️ 注意事項（7）</summary>
 <ul>
 <li>追繳線以券商不限用途借貸的 130% 計算，銀行質押請以合約為準。</li>
 <li>假設持股和大盤同步下跌；個股或槓桿型 ETF 可能跌更多。</li>
 <li>App 的維持率多以前一交易日收盤計算，盤中急跌時實際更危險。</li>
-<li>「要準備」是補入未質押股後，還要拿多少現金還款才能守住 130%。本金歸零不計入預備金。</li>
+<li>假設的操作順序：維持率第一次掉到預警線時，先把未質押股票押進去；之後每次掉到預警線，就用預備金還款，讓維持率回到 166%，直到預備金用完。補進去的股票以當下（已下跌）的市值計算。</li>
+<li>「本金剩下」＝股票市值扣掉原本的質押借款和信貸，不含預備金。</li>
 <li>收到追繳後通常有 2 個營業日補繳，連續跌停時可能來不及。</li>
 <li>指數來自臺灣證券交易所，每個交易日收盤後自動更新；歷史跌幅為各次事件高點到低點的約略數字。</li>
 </ul>
@@ -215,7 +220,7 @@ const SC=[
  {id:'2000',y:'2000',t:'網路泡沫',d:.672,span:'約 19 個月',note:'2000/02 → 2001/09。'},
  {id:'1990',y:'1990',t:'泡沫破裂',d:.804,span:'約 8 個月',note:'12,682 點 → 2,485 點，台股史上最大跌幅。'}
 ];
-const LV={g:['安全','var(--green)','#10291c'],y:['該準備了','var(--amber)','#2a2110'],o:['會被追繳，但撐得住','var(--orange)','#2c1a0c'],r:['撐不住','var(--red)','#3a1614']};
+const LV={g:['安全','var(--green)','#10291c'],y:['要出手了，防線還撐得住','var(--amber)','#2a2110'],o:['防線用完，只能等','var(--orange)','#2c1a0c'],r:['撐不住，會被斷頭','var(--red)','#3a1614']};
 let IDX=null,done=false,sel='custom',busy=false,exactD=null;
 const fmtP=x=>(x*100).toFixed(1)+'%';
 const fmtW=x=>{const a=Math.abs(x);return (x<0?'−':'')+(a>=10000?(Math.round(a/1000)/10).toLocaleString('zh-TW')+' 萬':Math.round(a).toLocaleString('zh-TW')+' 元')};
@@ -261,70 +266,96 @@ function valid(show){
  chk('tv',s.T>0,'請填股票總市值');chk('ln',s.L>0,'請填質押借款');chk('mr',s.MR>0,'請填目前維持率');
  return ok;
 }
-function lines(s){
- const {L,C,K,W,P,U,Tt}=s;
- const base=[
-  {n:'預警',d:1-W*L/P,c:'var(--amber)'},
-  {n:'追繳',d:1-1.3*L/P,c:'var(--red)'},
-  {n:'本金歸零',d:(Tt-L-C)/Tt,c:'var(--ink)'}].sort((a,b)=>a.d-b.d);
- const extra=[];
- if(U>0)extra.push({n:'第二道防線',d:1-1.3*L/Tt,c:'var(--green)'});
- if(K>0){const Lk=Math.max(L-K,0);extra.push({n:'最後防線',d:Lk>0?1-1.3*Lk/Tt:1,c:'var(--blue)'});}
- return {base,all:[...base,...extra]};
+function sim(s){
+ const {L,C,K,W,P,U,Tt}=s,R=Math.max(1.66,W+.1);
+ let Cb=P,u=U,Lc=L,k=K,d=0;const ev=[];
+ for(let n=0;n<60&&Lc>0;n++){
+  let dw=1-W*Lc/Cb;if(dw<d)dw=d;if(dw>=.9)break;
+  if(u>0){const add=u*(1-dw);Cb+=u;u=0;ev.push({t:'stock',d:dw,add,after:Cb*(1-dw)/Lc});d=dw;continue}
+  if(k>0){const x=Math.min(k,Math.max(Lc-Cb*(1-dw)/R,0));Lc-=x;k-=x;ev.push({t:'cash',d:dw,x,left:k,after:Lc>0?Cb*(1-dw)/Lc:Infinity});d=dw;continue}
+  ev.push({t:'out',d:dw});break;
+ }
+ const cd=Lc>0?Math.max(1-1.3*Lc/Cb,d):1;
+ const call=cd<.9?{t:'call',d:cd}:null;
+ if(call)ev.push(call);
+ const zero=(Tt-L-C)/Tt;
+ return {ev,call,zero,first:ev[0]};
 }
+function stateAt(s,m,d){
+ let Cb=s.P,Lc=s.L,used=0,step=0;
+ for(const e of m.ev){if(e.d>d)break;if(e.t==='stock'){Cb=s.Tt}if(e.t==='cash'){Lc-=e.x;used+=e.x}step++}
+ return {r:Lc>0?Cb*(1-d)/Lc:Infinity,used,Lc,Cb};
+}
+let M=null;
 function calc(animate){
  const s=read();if(!valid(false))return;
- const {T,L,C,P,U,Tt}=s,ix=I();
+ const {T,L,C,K,P,U,Tt}=s,ix=I();
  const vm=$('vmsg');vm.innerHTML='';
  if(Math.max(T,L)<100000)vm.innerHTML+='<div class="warn">金額看起來太小，請照抄 App 上以「元」顯示的數字。</div>';
  if(P>T*1.01)vm.innerHTML+='<div class="warn">總市值好像沒有含質押股，或維持率、借款填錯了。</div>';
+ M=sim(s);
  const pt=d=>ix>0?fmtN(ix*(1-Math.max(d,0)))+' 點':'';
- const {base,all}=lines(s);const f=base[0];
+ const f=M.first;
  $('r1').textContent=Math.round(P/L*100)+'%';
- $('r2').textContent=U>0?Math.round(Tt/L*100)+'%':'—';
- if(f.d<=0){$('hk').textContent='你已經碰到';$('big').textContent=f.n;$('bsub').textContent='請盡快確認券商通知';}
- else{$('hk').textContent='再跌這麼多，就碰到'+f.n+'線';$('big').textContent='−'+fmtP(f.d);$('bsub').textContent=ix>0?'大盤跌到約 '+pt(f.d):'';}
+ $('r2').textContent=M.call?'−'+Math.round(M.call.d*100)+'%':'−90% 以上';
+ $('r2l').textContent=M.call&&ix>0?'斷頭線，大盤約 '+pt(M.call.d):'斷頭線';
+ if(!M.call){$('hk').textContent='你的防線很厚';$('big').textContent='跌九成以上';$('bsub').textContent='才會被斷頭';}
+ else if(f.d<=0){$('hk').textContent='你現在就該';$('big').textContent='出手了';$('bsub').textContent='維持率已低於預警線';}
+ else{$('hk').textContent='再跌這麼多，你就要開始出手';$('big').textContent='−'+fmtP(f.d);$('bsub').textContent=ix>0?'大盤跌到約 '+pt(f.d):'';}
  const al=[];
  if(P/L<1.3)al.push('維持率已低於 130%，可能已收到追繳通知。');
  if(Tt-L-C<=0)al.push('股票全部賣掉，也還不完借款加信貸。');
  $('alert').innerHTML=al.map(t=>'<div class="danger">'+esc(t)+'</div>').join('');
- const mx=Math.max(.6,Math.ceil(Math.max(...all.map(l=>l.d<1?l.d:0))*10)/10+.1);
- const pos=d=>Math.min(Math.max(d,0)/mx,1)*100;
- $('lanes').innerHTML=all.map(l=>`<div class="lane"><div class="lt"><span class="d" style="background:${l.c}"></span><span>${esc(l.n)}</span><b style="color:${l.c}">${l.d<=0?'已碰到':l.d>=1?'安全':'−'+Math.round(l.d*100)+'%'}</b><span class="p">${l.d>0&&l.d<1?pt(l.d):''}</span></div><div class="track"><div class="fill" data-w="${pos(l.d)}" style="background:${l.c}"></div><div class="dot" data-l="${pos(l.d)}" style="background:${l.c}"></div><div class="scen"></div></div></div>`).join('');
- $('axm').textContent=Math.round(mx*50)+'%';$('axr').textContent=Math.round(mx*100)+'%';
- const set=()=>{document.querySelectorAll('#lanes .fill').forEach(e=>e.style.width=e.dataset.w+'%');document.querySelectorAll('#lanes .dot').forEach(e=>e.style.left=e.dataset.l+'%')};
- if(animate){$('lanes').classList.add('anim');requestAnimationFrame(()=>requestAnimationFrame(set))}else{$('lanes').classList.remove('anim');set()}
- $('lanes').dataset.mx=mx;
+ $('tlh').textContent=ix>0?'現在大盤 '+fmtN(ix)+' 點，維持率 '+Math.round(P/L*100)+'%':'現在維持率 '+Math.round(P/L*100)+'%';
+ $('tl').dataset.anim=animate?'1':'';
  stress();
 }
+function timeline(d){
+ const s=read(),ix=I(),m=M;if(!m)return;
+ const pt=x=>ix>0?fmtN(ix*(1-Math.max(x,0)))+' 點':'';
+ const dd=x=>x<=0?'現在':'跌 '+Math.round(x*100)+'%';
+ const W=Math.round(s.W*100),R=Math.round(Math.max(1.66,s.W+.1)*100);
+ const nodes=[];let warnN=0;
+ const cash=m.ev.filter(e=>e.t==='cash');
+ m.ev.forEach(e=>{
+  if(e.t==='stock'){warnN++;nodes.push({d:e.d,html:`<div class="nd"><i style="background:var(--amber)"></i><div class="r1"><span>維持率掉到 ${W}%</span><b>${dd(e.d)}</b></div><div class="r2"><span>第 ${warnN} 次碰到預警</span><span>${pt(e.d)}</span></div><div class="act"><span>① 把沒質押的股票押進去（當下值 ${fmtW(e.add)}）</span><span>→ ${Math.round(e.after*100)}%</span></div></div>`})}
+  if(e.t==='cash'&&e===cash[0]){warnN++;const last=cash[cash.length-1],more=cash.length-1,tot=cash.reduce((a,c)=>a+c.x,0);
+   nodes.push({d:e.d,html:`<div class="nd"><i style="background:var(--amber)"></i><div class="r1"><span>${warnN>1?'又':'維持率'}掉到 ${W}%</span><b>${dd(e.d)}</b></div><div class="r2"><span>第 ${warnN} 次碰到預警</span><span>${pt(e.d)}</span></div><div class="act"><span>② 用預備金還 ${fmtW(e.x)}</span><span>→ ${isFinite(e.after)?Math.round(e.after*100)+'%':'還清'}</span></div>${more>0?`<div class="r2" style="margin-top:6px"><span>之後每掉到 ${W}% 就還到 ${R}%，再還 ${more} 次，共 ${fmtW(tot)}，${last.left>1?'到'+dd(last.d)+'還剩 '+fmtW(last.left):dd(last.d)+'時用完'}</span><span></span></div>`:''}</div>`})}
+  if(e.t==='out')nodes.push({d:e.d,html:`<div class="nd"><i style="background:var(--mute)"></i><div class="r1"><span>防線用完了</span><b>${dd(e.d)}</b></div><div class="r2"><span>${warnN?'又掉到 '+W+'%，已經沒有東西可以補，只能等':'維持率掉到 '+W+'%，你沒有可用的防線'}</span><span>${pt(e.d)}</span></div></div>`});
+  if(e.t==='call')nodes.push({d:e.d,html:`<div class="nd"><i style="background:var(--red)"></i><div class="r1" style="color:var(--red)"><span>掉到 130%：追繳 → 斷頭</span><b>${dd(e.d)}</b></div><div class="r2"><span>2 天內補不出錢，股票被強制賣出</span><span>${pt(e.d)}</span></div></div>`});
+ });
+ if(m.zero>0&&m.zero<1)nodes.push({d:m.zero,z:1,html:`<div class="nd small"><i style="background:var(--ink)"></i><div class="r1"><span>本金賠光（券商不會通知你）</span><b>${dd(m.zero)}</b></div><div class="r2"><span>全賣只夠還質押借款和信貸</span><span>${pt(m.zero)}</span></div></div>`});
+ nodes.push({d,me:1,html:`<div class="nd me"><i></i><div class="r1"><span>📍 壓力測試：你在這裡</span><b>跌 ${Math.round(d*100)}%</b></div></div>`});
+ nodes.sort((a,b)=>a.d-b.d||(a.me?1:0)-(b.me?1:0)||(a.z?1:0)-(b.z?1:0));
+ const tl=$('tl');tl.classList.toggle('anim',tl.dataset.anim==='1');
+ tl.innerHTML=nodes.map((n,i)=>n.html.replace('<div class="nd','<div style="animation-delay:'+(i*120)+'ms" class="nd')).join('');
+ tl.dataset.anim='';
+}
 function stress(fromTgt){
- const s=read();if(!valid(false))return;
- const {L,C,K,W,P,Tt}=s,ix=I(),d=exactD!=null?exactD:num('sd')/100,sc=SC.find(x=>x.id===sel);
- const mx=+$('lanes').dataset.mx||.6;
- document.querySelectorAll('#lanes .scen').forEach(e=>e.style.left=Math.min(d/mx,1)*100+'%');
+ const s=read();if(!valid(false)||!M)return;
+ const {L,C,K,Tt}=s,ix=I(),d=exactD!=null?exactD:num('sd')/100,sc=SC.find(x=>x.id===sel);
  $('sname').textContent=sc.id==='custom'?'自訂跌幅':sc.y+' '+sc.t+'　花了'+sc.span;
  $('sv').textContent='−'+Math.round(d*100)+'%';
  if(!fromTgt)$('tgt').value=ix>0?fmtN(ix*(1-d)):'';
  $('tgt').disabled=!(ix>0);if(!(ix>0))$('tgt').placeholder='—';
  $('fast').hidden=!sc.fast;$('fast').textContent=sc.fast||'';
- const r=P*(1-d)/L,rb=Tt*(1-d)/L,eq=Tt*(1-d)-L-C;
- const needW=Math.max(0,L-P*(1-d)/W),need13=Math.max(0,L-Tt*(1-d)/1.3);
- let lv=r>=W?'g':r>=1.3?'y':(need13<=K&&eq>0?'o':'r');
- if(eq<=0)lv='r';
+ const st=stateAt(s,M,d),eq=Tt*(1-d)-L-C;
+ const out=M.ev.find(e=>e.t==='out');
+ let lv='g';
+ if(M.call&&d>=M.call.d)lv='r';else if(out&&d>=out.d)lv='o';else if(M.first&&d>=M.first.d&&M.call)lv='y';
  const [txt,col,bg]=LV[lv];
  $('lt').textContent=txt;$('light').style.color=col;$('light').style.background=bg;$('lb').style.background=col;
- const prep=lv==='y'?needW:need13;
- $('k1').textContent=prep>0?fmtW(prep):'不用';
- $('k1').style.color=prep>K?'var(--red)':'inherit';
- $('k2').textContent=Math.round(r*100)+'%';
+ $('k1').textContent=st.used>0?fmtW(st.used):'還沒用';
+ $('k2').textContent=lv==='r'?'斷頭':isFinite(st.r)?Math.round(st.r*100)+'%':'—';
  $('k3').textContent=fmtW(eq);$('k3').style.color=eq<0?'var(--red)':'inherit';
  const rows=[
-  ['拉回預警線，需還款',needW>0?fmtW(needW):'不需要'],
-  ['補入未質押股後的維持率',Math.round(rb*100)+'%'],
-  ['補股後守住 130%，需還款',need13>0?fmtW(need13):'不需要'],
-  ['你的預備金',fmtW(K)+(need13>0?(need13<=K?'（夠）':'（還差 '+fmtW(need13-K)+'）'):'')]];
+  ['未質押股押進去了嗎',st.Cb>s.P?'已押進去':(s.U>0?'還沒':'沒有未質押股')],
+  ['已用掉的預備金',fmtW(st.used)],
+  ['剩下的預備金',fmtW(K-st.used)],
+  ['剩下的質押借款',fmtW(st.Lc)]];
  $('st').innerHTML=rows.map(x=>`<tr><td>${x[0]}</td><td>${x[1]}</td></tr>`).join('');
  $('snote').textContent=sc.note||'';
+ timeline(d);
 }
 function cards(){
  $('cards').innerHTML=SC.map(c=>`<button type="button" class="card" data-id="${c.id}" aria-pressed="${c.id===sel}"><div class="y">${c.y}</div><div class="t">${c.t}</div><div class="p">${c.d?'−'+Math.round(c.d*100)+'%':'↔'}</div></button>`).join('');
@@ -334,7 +365,7 @@ function run(){
  if(busy)return;
  if(!valid(true)){const bad=['tv','ln','mr'].find(k=>$('e-'+k).textContent);if(bad)$(bad).focus();return}
  save();busy=true;
- const target=Math.max(lines(read()).base[0].d,0);
+ const m0=sim(read()),target=Math.max(m0.first?m0.first.d:0,0);
  $('out').hidden=true;document.querySelectorAll('.reveal').forEach(e=>e.classList.remove('on'));
  const st=$('stage'),li=[...$('steps').children];
  li.forEach(e=>e.className='');st.hidden=false;
