@@ -1,7 +1,7 @@
 {
-  "date": null,
-  "close": null,
-  "change": null,
-  "change_pct": null,
-  "source": "尚未更新"
+  "date": "2026-12-02",
+  "close": 41252.01,
+  "change": -288.03,
+  "source": "臺灣證券交易所 每日市場成交資訊",
+  "change_pct": -0.69
 }
