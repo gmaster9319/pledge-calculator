@@ -95,6 +95,8 @@ input[type=range]{width:100%;height:44px;accent-color:var(--blue);margin:6px 0}
 .kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .kpi div{background:var(--card2);padding:12px 10px}
 .kpi span{display:block;font-size:13px;color:var(--mute)}
+.kpi small{display:block;font-size:12px;color:var(--mute);margin-top:2px}
+.kn{font-size:12px;color:var(--mute);margin:8px 0 0}
 .kpi b{display:block;font-size:clamp(17px,4.8vw,22px);font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
 details{margin-top:14px}
 summary{cursor:pointer;color:var(--mute);font-size:14px;min-height:44px;display:flex;align-items:center}
@@ -182,8 +184,9 @@ td{padding:9px 0;border-top:1px solid var(--line)}td:last-child{text-align:right
 <div class="kpi">
 <div><span>已用掉預備金</span><b id="k1"></b></div>
 <div><span>維持率變成</span><b id="k2"></b></div>
-<div><span>本金剩下</span><b id="k3"></b></div>
+<div><span>全部出場剩下</span><b id="k3"></b><small id="k3s"></small></div>
 </div>
+<p class="kn">全部出場＝股票全賣、還清質押借款和信貸，加上剩下的預備金</p>
 <details><summary>看詳細數字</summary><table id="st"></table><p style="font-size:13px;color:var(--mute);margin:8px 0 0" id="snote"></p></details>
 </div>
 </div>
@@ -196,7 +199,7 @@ td{padding:9px 0;border-top:1px solid var(--line)}td:last-child{text-align:right
 <li>假設持股和大盤同步下跌；個股或槓桿型 ETF 可能跌更多。</li>
 <li>App 的維持率多以前一交易日收盤計算，盤中急跌時實際更危險。</li>
 <li>假設的操作順序：維持率第一次掉到預警線時，先把未質押股票押進去；之後每次掉到預警線，就用預備金還款，讓維持率回到 166%，直到預備金用完。補進去的股票以當下（已下跌）的市值計算。</li>
-<li>「本金剩下」＝股票市值扣掉原本的質押借款和信貸，不含預備金。</li>
+<li>「全部出場剩下」＝股票全賣、還清質押借款和信貸，加上剩下的預備金。拿預備金還款不會改變這個數字。</li>
 <li>收到追繳後通常有 2 個營業日補繳，連續跌停時可能來不及。</li>
 <li>指數來自臺灣證券交易所，每個交易日收盤後自動更新；歷史跌幅為各次事件高點到低點的約略數字。</li>
 </ul>
@@ -324,7 +327,7 @@ function timeline(d){
   if(e.t==='out')nodes.push({d:e.d,html:`<div class="nd"><i style="background:var(--mute)"></i><div class="r1"><span>防線用完了</span><b>${dd(e.d)}</b></div><div class="r2"><span>${warnN?'又掉到 '+W+'%，已經沒有東西可以補，只能等':'維持率掉到 '+W+'%，你沒有可用的防線'}</span><span>${pt(e.d)}</span></div></div>`});
   if(e.t==='call')nodes.push({d:e.d,html:`<div class="nd"><i style="background:var(--red)"></i><div class="r1" style="color:var(--red)"><span>掉到 130%：追繳 → 斷頭</span><b>${dd(e.d)}</b></div><div class="r2"><span>2 天內補不出錢，股票被強制賣出</span><span>${pt(e.d)}</span></div></div>`});
  });
- if(m.zero>0&&m.zero<1)nodes.push({d:m.zero,z:1,html:`<div class="nd small"><i style="background:var(--ink)"></i><div class="r1"><span>本金賠光（券商不會通知你）</span><b>${dd(m.zero)}</b></div><div class="r2"><span>全賣只夠還質押借款和信貸</span><span>${pt(m.zero)}</span></div></div>`});
+ if(m.zero>0&&m.zero<1)nodes.push({d:m.zero,z:1,html:`<div class="nd small"><i style="background:var(--ink)"></i><div class="r1"><span>投資的錢賠光了</span><b>${dd(m.zero)}</b></div><div class="r2"><span>${s.K>0?'這時全部出場，只剩下你的預備金':'這時全部出場，一毛不剩'}（券商不會通知你）</span><span>${pt(m.zero)}</span></div></div>`});
  nodes.push({d,me:1,html:`<div class="nd me"><i></i><div class="r1"><span>📍 壓力測試：你在這裡</span><b>跌 ${Math.round(d*100)}%</b></div></div>`});
  nodes.sort((a,b)=>a.d-b.d||(a.me?1:0)-(b.me?1:0)||(a.z?1:0)-(b.z?1:0));
  const tl=$('tl');tl.classList.toggle('anim',tl.dataset.anim==='1');
@@ -347,7 +350,9 @@ function stress(fromTgt){
  $('lt').textContent=txt;$('light').style.color=col;$('light').style.background=bg;$('lb').style.background=col;
  $('k1').textContent=st.used>0?fmtW(st.used):'還沒用';
  $('k2').textContent=lv==='r'?'斷頭':isFinite(st.r)?Math.round(st.r*100)+'%':'—';
- $('k3').textContent=fmtW(eq);$('k3').style.color=eq<0?'var(--red)':'inherit';
+ const ex=eq+K,ex0=Tt-L-C+K;
+ $('k3').textContent=ex<0?'還欠 '+fmtW(-ex):fmtW(ex);$('k3').style.color=ex<0?'var(--red)':'inherit';
+ $('k3s').textContent='現在 '+fmtW(ex0);
  const rows=[
   ['未質押股押進去了嗎',st.Cb>s.P?'已押進去':(s.U>0?'還沒':'沒有未質押股')],
   ['已用掉的預備金',fmtW(st.used)],
