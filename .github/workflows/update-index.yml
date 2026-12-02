@@ -1,0 +1,38 @@
+name: Update TAIEX close
+
+on:
+  schedule:
+    # 時間為 UTC，台北時間 = UTC+8
+    - cron: "10 6 * * 1-5"   # 台北 14:10，收盤後
+    - cron: "40 9 * * 1-5"   # 台北 17:40，補抓
+    - cron: "20 0 * * 1-6"   # 台北 08:20，開盤前再確認一次
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-index
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Fetch latest close
+        run: python scripts/fetch_index.py
+
+      - name: Commit if changed
+        run: |
+          git config user.name "TAIEX Bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add data/taiex.json
+          git diff --cached --quiet && echo "No change" && exit 0
+          git commit -m "Update TAIEX close $(TZ=Asia/Taipei date +'%Y-%m-%d %H:%M')"
+          git push
